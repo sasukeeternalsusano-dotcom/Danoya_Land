@@ -167,7 +167,7 @@ function cafeHead(x,y,f){var cx=x+9;
  eyesFn(f.eyes,x+5.9,x+12.1,y+7.9);
  if(f.blush){ell(x+4,y+9.6,1.4,.7,K.blush);ell(x+14,y+9.6,1.4,.7,K.blush)}
  if(f.mouth==="open"){ell(cx,y+12,1.9,1.4,K.mouth);ell(cx,y+11.2,1.6,.4,K.lip)}else{X.strokeStyle=K.lip;X.lineWidth=.8;X.beginPath();X.arc(cx,y+10.6,2,Math.PI*.2,Math.PI*.8);X.stroke()}}
-function danArms(x,y,pose){var hl=[x+1.4,y+22.6],hr=[x+14.6,y+22.6];if(pose==="open"){hl=[x-4.4,y+15.8];hr=[x+20.4,y+15.8]}else if(pose==="up"||pose==="cheer"){hl=[x+.6,y+7.8];hr=[x+15.4,y+7.8]}else if(pose==="grab")hr=[x+19.6,y+19.6];else if(pose==="hi")hl=[x+.8,y+7.6];else if(pose==="oops"){hl=[x+4.2,y+10.6];hr=[x+11.8,y+10.6]}else if(pose==="heart"){hl=[x+5.2,y+10.2];hr=[x+10.8,y+10.2]}else if(pose==="peace")hr=[x+15.6,y+8.6];return[hl,hr]}
+function danArms(x,y,pose){var hl=[x+1.4,y+22.6],hr=[x+14.6,y+22.6];if(pose==="open"){hl=[x-4.4,y+15.8];hr=[x+20.4,y+15.8]}else if(pose==="up"||pose==="cheer"){hl=[x+.6,y+7.8];hr=[x+15.4,y+7.8]}else if(pose==="grab")hr=[x+19.6,y+19.6];else if(pose==="hold")hl=[x-3.2,y+21];else if(pose==="hi")hl=[x+.8,y+7.6];else if(pose==="oops"){hl=[x+4.2,y+10.6];hr=[x+11.8,y+10.6]}else if(pose==="heart"){hl=[x+5.2,y+10.2];hr=[x+10.8,y+10.2]}else if(pose==="peace")hr=[x+15.6,y+8.6];return[hl,hr]}
 function specs(x,y){var lx=x+5.9,rx=x+10.1,cy=y+7.7,w=3.3,h=2.5,fr="#c3c7d2";
  [lx,rx].forEach(function(cx){X.fillStyle="rgba(205,232,255,.16)";X.beginPath();X.roundRect?X.roundRect(cx-w/2,cy-h/2,w,h,.9):X.rect(cx-w/2,cy-h/2,w,h);X.fill();
   X.strokeStyle="rgba(170,176,192,.55)";X.lineWidth=.2;X.beginPath();X.roundRect?X.roundRect(cx-w/2,cy-h/2,w,h,.9):X.rect(cx-w/2,cy-h/2,w,h);X.stroke();
@@ -281,7 +281,7 @@ var RIDES=[
  {id:"booth",n:"Photo Booth",e:"📸",day:5,hx:258,hy:40,box:[250,42,268,68],d:"Four photos, four poses, one strip to keep."},
  {id:"fireworks",n:"Grand Fireworks",e:"🎆",day:7,hx:0,hy:0,box:null,d:"The big show. Your name in the sky."}];
 var WORLD=272;
-function rideOpen(r){return cday()>=r.day}
+function rideOpen(r){return true}
 function rideById(id){for(var i=0;i<RIDES.length;i++)if(RIDES[i].id===id)return RIDES[i]}
 var NEWS={2:"coaster",3:"ringtoss",4:"teacups",5:"booth",6:"tunnel",7:"fireworks"};
 
@@ -445,11 +445,11 @@ SC.hub={enter:function(){G.night=false;G.noSigns=false;acts(hubActs());$("where"
   var cl=(t/60000)%1;ell((cl*180)-30,14,10,3,"rgba(255,255,255,"+(on?.12:.8)+")");ell(((cl+.5)%1)*180-30,22,7,2.4,"rgba(255,255,255,"+(on?.1:.7)+")");
   X.save();X.translate(-G.cam,0);hubWorld(t,on);X.restore();
   pair(40,52,.86,t,{walk:G.walkT>t});
-  if(on&&Math.random()<.004&&cday()>=7)rocket(20+Math.random()*80,10+Math.random()*16);drawFW();drawParts();
+  if(on&&Math.random()<.004)rocket(20+Math.random()*80,10+Math.random()*16);drawFW();drawParts();
   X.fillStyle="rgba(255,255,255,.75)";var mw=36,mx=42;rr(mx,86.2,mw,1.6,.8,"rgba(0,0,0,.25)");rr(mx+G.cam/WORLD*mw,86.2,120/WORLD*mw,1.6,.8,"#fff");
   if(!G.dragged&&Math.floor(t/800)%2)txt("◀ swipe to explore ▶",60,82,3,"#fff","700")},
  tap:function(x,y){var wx=x+G.cam;for(var i=0;i<RIDES.length;i++){var r=RIDES[i],b=r.box;if(b&&wx>=b[0]&&wx<=b[2]&&y>=b[1]&&y<=b[3]){goRide(r);return}}if(y>70&&x>36&&x<76){hearts(4,60,58);sfx("heart");quick(pick(["Hi. I'm right here. 💛","Pick a ride, my queen. Any ride.","You look so cute with that balloon.","I built all of this. For you. Just saying.","Swipe left and right to see the whole park."]))}}};
-function hubActs(){var a=[{t:"🏆 Prizes",f:openPrizes},{t:"📸 Photos",f:openPhotos}];if(cday()>=7)a.unshift({t:"🎆 Fireworks",c:"hot",f:function(){goRide(rideById("fireworks"))}});return a}
+function hubActs(){var a=[{t:"🏆 Prizes",f:openPrizes},{t:"📸 Photos",f:openPhotos}];a.unshift({t:"🎆 Fireworks",c:"hot",f:function(){goRide(rideById("fireworks"))}});return a}
 function goRide(r){if(!rideOpen(r)){sfx("fail");quick("That one opens on day "+r.day+". I'm still building it. 🔨 Come back tomorrow.");return}sfx("ding");go(r.id)}
 function go(n){G.sc=n;G.t0=performance.now();G.parts=[];G.sp=[];G.fw=[];$("say").classList.remove("on");TQ=[];TRes=null;acts([]);if(SC[n].enter)SC[n].enter()}
 function back(){go("hub");quick(pick(["Where to next? 🎡","Okay. Next ride. You pick.","That was so fun. Again? Or something new?"]))}
@@ -496,8 +496,8 @@ SC.wheel={enter:function(){G.w={p:0,st:"up",hold:0,wish:0};acts([backBtn()]);qui
   X.strokeStyle="rgba(230,220,240,.7)";X.lineWidth=.8;X.beginPath();X.arc(60,46+(1-p)*60+140,140,Math.PI*1.3,Math.PI*1.7);X.stroke();for(i=0;i<5;i++){var a=Math.PI*1.38+i*.06;ln(60,186+(1-p)*60,60+Math.cos(a)*140,186+(1-p)*60+Math.sin(a)*140,"rgba(230,220,240,.4)",.5)}
   var sw=Math.sin(t/900)*.04;X.save();X.translate(60,14);X.rotate(sw);ln(0,-14,0,2,"#888",.8);
   rr(-30,2,60,52,10,"#ff5c93");rr(-30,2,60,6,4,"#c8323f");rr(-26,10,52,30,5,"rgba(20,16,50,.55)");
-  X.save();X.beginPath();X.rect(-26,10,52,30);X.clip();var hp=w.hold?"open":"down";doodiPark(-22,14,fc(w.hold?"happy":blink(t),"smile"),w.hold?"down":"down",0);danPark(2,15.6,fc(w.hold?"happy":blink(t+900),"smile"),"down",0);if(w.hold){heartShape(0,30,1.4,"#ff5c93")}X.restore();
-  X.strokeStyle="#fff";X.lineWidth=1.2;X.strokeRect(-26,10,52,30);ln(0,10,0,40,"#fff",1);rr(-30,40,60,14,4,"#ff5c93");for(i=0;i<6;i++)circ(-25+i*10,47,1,lit()||p>.3?"#ffd34d":"#ffb3d4");X.restore();
+  X.save();X.beginPath();X.rect(-26,10,52,30);X.clip();var hp=w.hold?"open":"down";doodiPark(-22,14,fc(w.hold?"happy":blink(t),"smile"),w.hold?"hold":"down",0);danPark(2,15.6,fc(w.hold?"happy":blink(t+900),"smile"),w.hold?"hold":"down",0);X.restore();
+  X.strokeStyle="#fff";X.lineWidth=1.2;X.strokeRect(-26,10,52,30);ln(0,10,0,w.hold?31:40,"#fff",1);if(w.hold){glowA(-1.8,36.4,5,"rgba(255,170,210,.9)",.45+.15*Math.sin(t/300));circ(-2.6,36.5,1.7,K.skin);circ(-1,36.7,1.5,K.hskin);heartShape(-1.8,29+Math.sin(t/400)*.8,1.4,"#ff5c93")}rr(-30,40,60,14,4,"#ff5c93");for(i=0;i<6;i++)circ(-25+i*10,47,1,lit()||p>.3?"#ffd34d":"#ffb3d4");X.restore();
   if(w.hold&&Math.random()<.15)hearts(1,60,40);drawParts()},
  tap:function(){}};
 function lerpC(a,b,k){var A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16);function ch(s){return Math.round(((A>>s)&255)*(1-k)+((B>>s)&255)*k)}return"rgb("+ch(16)+","+ch(8)+","+ch(0)+")"}
@@ -645,7 +645,7 @@ function openPrizes(){var own=Object.keys(S.prizes).filter(function(k){return S.
  modal(h);[].forEach.call(document.querySelectorAll("[data-c]"),function(b){b.onclick=function(){S.carry=S.carry===b.dataset.c?"":b.dataset.c;store();openPrizes()}});
  [].forEach.call(document.querySelectorAll("[data-s]"),function(b){b.onclick=function(){var s=SHOP.filter(function(x){return x.k===b.dataset.s})[0];if(S.tickets<s.c)return;if(s.c)tk(-s.c);s.f();store();sfx("win");openPrizes()}})}
 function openPhotos(){var h='<h3>📸 OUR PHOTOS</h3>'+(S.photos.length?'<div class="pg">'+S.photos.slice().reverse().map(function(p){return'<figure><img src="'+p.s+'"><figcaption>'+p.c+' · '+p.d+'</figcaption></figure>'}).join("")+'</div>':'<p class="cap">No photos yet. Ride the Heartbeat Express'+(cday()<2?' (opens day 2)':'')+' or visit the Photo Booth'+(cday()<5?' (opens day 5)':'')+'.</p>')+'<button class="go" onclick="closeModal()">Close</button>';modal(h)}
-function newsCard(){var d=cday(),id=NEWS[d];if(!id||S.newsSeen>=d)return false;S.newsSeen=d;store();var r=rideById(id);sfx("win");
+function newsCard(){return false;var d=cday(),id=NEWS[d];if(!id||S.newsSeen>=d)return false;S.newsSeen=d;store();var r=rideById(id);sfx("win");
  modal('<h3>✨ NOW OPEN · DAY '+d+'</h3><div class="nb">'+r.e+'</div><div class="rt">'+r.n+'</div><p class="paper">'+r.d+' I finished building it last night. You\'re the first rider. Obviously.</p><div class="sig">Doodi 💛</div>'+(NEWS[d+1]?'<p class="cap" style="text-align:center">Another ride opens tomorrow. 👀</p>':'<p class="cap" style="text-align:center">That\'s every ride. The whole park is open. 🎡</p>')+'<button class="go" id="nbGo">Take me there!</button><button class="go alt" onclick="closeModal()">Later</button>');
  $("nbGo").onclick=function(){closeModal();if(r.box)G.cam=clamp(r.hx-60,0,WORLD-120);goRide(r)};return true}
 function dayStart(){var td=today(),first=S.date!==td;if(first){S.days=(S.days||0)+1;S.date=td;store();tk(10)}return first}
